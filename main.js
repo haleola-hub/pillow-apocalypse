@@ -48,7 +48,7 @@ const CONFIG = {
   BOSS_DAMAGE_TICK: 1.0,
 
   BONUS_FEATHER_CHANCE: 0.50,
-  HEART_DROP_CHANCE:    0.30,
+  HEART_DROP_CHANCE:    0.08,
   STRING_DROP_CHANCE:   0.35,
 
   // Item magnetism — pickups glide toward player when close
@@ -575,11 +575,16 @@ scene("game", ({ level = 1, inventory = null } = {}) => {
     feathers: inv.feathers,
     wood: inv.wood,
     string: inv.string,
-    hasWings: false,
-    hasSword: false,
-    hasShield: false,
-    hasBow: false,
-    powerupTimers: { hasWings: 0, hasSword: 0, hasShield: 0, hasBow: 0 },
+    hasWings: !!inv.hasWings,
+    hasSword: !!inv.hasSword,
+    hasShield: !!inv.hasShield,
+    hasBow: !!inv.hasBow,
+    powerupTimers: {
+      hasWings:  inv.hasWings  ? CONFIG.POWERUP_DURATION_SEC : 0,
+      hasSword:  inv.hasSword  ? CONFIG.POWERUP_DURATION_SEC : 0,
+      hasShield: inv.hasShield ? CONFIG.POWERUP_DURATION_SEC : 0,
+      hasBow:    inv.hasBow    ? CONFIG.POWERUP_DURATION_SEC : 0,
+    },
     icons: { hasWings: null, hasSword: null, hasShield: null, hasBow: null },
     swordSwingTimer: 0,
     bossSpawned: false,
@@ -722,6 +727,11 @@ scene("game", ({ level = 1, inventory = null } = {}) => {
   function removePowerupIcon(flag) {
     if (state.icons[flag]) { destroy(state.icons[flag]); state.icons[flag] = null; }
     layoutPowerupIcons();
+  }
+
+  // Restore icons for power-ups carried over from the previous level
+  for (const flag of POWERUP_ORDER) {
+    if (state[flag]) addPowerupIcon(flag);
   }
 
   // ---- MOVEMENT ----
