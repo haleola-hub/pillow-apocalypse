@@ -99,7 +99,10 @@
 
   <!-- Kaboom 2D game framework (loaded from CDN, served over HTTPS) -->
   <script src="https://unpkg.com/kaboom@3000.1.17/dist/kaboom.js"></script>
-  <script src="main.js"></script>
+  <script>
+    // Cache-buster: always re-fetch main.js so updates show up immediately
+    document.write('<script src="main.js?v=' + Date.now() + '"><\/script>');
+  </script>
 
   <!-- Remove the loading message once the canvas is mounted -->
   <script>
